@@ -1,10 +1,13 @@
 ## 1.11.0-wip
 
-* Stream request bodies instead of collecting them into one byte array before
-  sending. A body is sent as it is produced, with at most 1 MiB queued for
-  Cronet, so uploads of any size no longer exhaust memory. A body of unknown
-  length is sent chunked. A streamed body cannot be rewound, so a redirect or
-  retry that would resend it fails with a `ClientException`.
+* Stream request bodies larger than 1 MiB instead of collecting them into one
+  byte array before sending. Such a body is sent as it is produced, with at
+  most 1 MiB queued for Cronet (more only while HTTP profiling records it), so
+  uploads of any size no longer exhaust memory. A body of unknown length is
+  sent chunked. A streamed body cannot be rewound, so a redirect or retry that
+  would resend it fails with a `ClientException`; bodies up to 1 MiB are still
+  sent from memory and can be rewound. A body longer or shorter than its
+  content length fails the request instead of being truncated.
 
 ## 1.10.2
 

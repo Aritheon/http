@@ -178,19 +178,119 @@ void testStreamingUpload() {
       timeout: const Timeout(Duration(seconds: 30)),
     );
 
-    test('a redirect that resends a streamed body fails: it cannot be '
+    test(
+      'a small body is replayed to follow a 307 (and to retry)',
+      () async {
+        final client = CronetClient.defaultCronetEngine();
+        final request = StreamedRequest('POST', url.replace(path: '/307'))
+          ..contentLength = _chunk;
+        request.sink.add(Uint8List(_chunk));
+        unawaited(request.sink.close());
+        final response = await client.send(request);
+        expect(await response.stream.bytesToString(), '$_chunk');
+        client.close();
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test('a redirect that resends a large streamed body fails: it cannot be '
         'rewound', () async {
       final client = CronetClient.defaultCronetEngine();
       final request = StreamedRequest('POST', url.replace(path: '/307'))
-        ..contentLength = _chunk;
-      request.sink.add(Uint8List(_chunk));
-      unawaited(request.sink.close());
+        ..contentLength = 2 * _mib;
+      unawaited(() async {
+        for (var i = 0; i < 32; i++) {
+          request.sink.add(Uint8List(_chunk));
+        }
+        await request.sink.close();
+      }());
       await expectLater(
         client.send(request).then((r) => r.stream.drain<void>()),
         throwsA(isA<ClientException>()),
       );
       client.close();
     }, timeout: const Timeout(Duration(seconds: 30)));
+
+    test(
+      'a body longer than its content length fails the request',
+      () async {
+        final client = CronetClient.defaultCronetEngine();
+        final request = StreamedRequest('POST', url)..contentLength = 2 * _mib;
+        unawaited(() async {
+          for (var i = 0; i < 48; i++) {
+            request.sink.add(Uint8List(_chunk));
+            await Future<void>.delayed(Duration.zero);
+          }
+          await request.sink.close();
+        }());
+        await expectLater(
+          client.send(request).then((r) => r.stream.drain<void>()),
+          throwsA(isA<ClientException>()),
+        );
+        client.close();
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
+      'aborting while Cronet waits for the body releases the provider',
+      () async {
+        final before = jb.StreamingUploadDataProvider.openCount();
+        var stopped = false;
+        Stream<List<int>> slow() async* {
+          while (!stopped) {
+            yield Uint8List(_chunk);
+            // Slower than the network: Cronet's next read finds the queue
+            // empty.
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+        }
+
+        final abort = Completer<void>();
+        final client = CronetClient.defaultCronetEngine();
+        final request = AbortableStreamedRequest(
+          'POST',
+          url,
+          abortTrigger: abort.future,
+        );
+        unawaited(request.sink.addStream(slow()));
+        final response = client.send(request);
+        while (received < 2 * _mib) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        abort.complete();
+        await expectLater(response, throwsA(isA<RequestAbortedException>()));
+        stopped = true;
+        for (
+          var i = 0;
+          i < 100 && jb.StreamingUploadDataProvider.openCount() > before;
+          i++
+        ) {
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        }
+        expect(jb.StreamingUploadDataProvider.openCount(), before);
+        client.close();
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test('a request that cannot be built stops pulling its body', () async {
+      final cancelled = Completer<void>();
+      final body = StreamController<List<int>>(
+        onCancel: () {
+          if (!cancelled.isCompleted) cancelled.complete();
+        },
+      );
+      final client = CronetClient.defaultCronetEngine();
+      final request = StreamedRequest('POST', url)..headers['bad name'] = 'x';
+      unawaited(request.sink.addStream(body.stream));
+      for (var i = 0; i < 40; i++) {
+        body.add(Uint8List(_chunk));
+      }
+      await expectLater(client.send(request), throwsA(anything));
+      await cancelled.future.timeout(const Duration(seconds: 2));
+      client.close();
+    });
 
     test('an empty streamed body sends no upload data', () async {
       final client = CronetClient.defaultCronetEngine();

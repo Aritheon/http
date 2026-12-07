@@ -38,6 +38,98 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
+/// from: `io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Companion`
+extension type StreamingUploadDataProvider$Companion._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider$Companion',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<StreamingUploadDataProvider$Companion> type =
+      $StreamingUploadDataProvider$Companion$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(Lkotlin/jvm/internal/DefaultConstructorMarker;)V',
+  );
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `synthetic public void <init>(kotlin.jvm.internal.DefaultConstructorMarker defaultConstructorMarker)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory StreamingUploadDataProvider$Companion(
+    DefaultConstructorMarker? defaultConstructorMarker,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$defaultConstructorMarker =
+        defaultConstructorMarker?.reference ?? jni$_.jNullReference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+      _$defaultConstructorMarker.pointer,
+    ).object<StreamingUploadDataProvider$Companion>();
+  }
+}
+
+extension StreamingUploadDataProvider$Companion$$Methods
+    on StreamingUploadDataProvider$Companion {
+  static final _id_openCount = StreamingUploadDataProvider$Companion._class
+      .instanceMethodId(r'openCount', r'()I');
+
+  static final _openCount =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallIntMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun openCount(): kotlin.Int`
+  core$_.int openCount() {
+    final _$$selfRef = reference;
+    return _openCount(_$$selfRef.nonNullPointer, _id_openCount.pointer).integer;
+  }
+}
+
+final class $StreamingUploadDataProvider$Companion$Type$
+    extends jni$_.JType<StreamingUploadDataProvider$Companion> {
+  @jni$_.internal
+  const $StreamingUploadDataProvider$Companion$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/flutter/plugins/cronet_http/StreamingUploadDataProvider$Companion;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className =>
+      r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider$Companion';
+}
+
 /// from: `io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Listener`
 extension type StreamingUploadDataProvider$Listener._(jni$_.JObject _$this)
     implements jni$_.JObject {
@@ -205,6 +297,17 @@ extension type StreamingUploadDataProvider._(jni$_.JObject _$this)
   /// The type which includes information such as the signature of this class.
   static const jni$_.JType<StreamingUploadDataProvider> type =
       $StreamingUploadDataProvider$Type$();
+  static final _id_Companion = _class.staticFieldId(
+    r'Companion',
+    r'Lio/flutter/plugins/cronet_http/StreamingUploadDataProvider$Companion;',
+  );
+
+  /// from: `static public final io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Companion Companion`
+  /// The returned object must be released after use, by calling the [release] method.
+  static StreamingUploadDataProvider$Companion get Companion =>
+      _id_Companion.get(_class, StreamingUploadDataProvider$Companion.type)
+          as StreamingUploadDataProvider$Companion;
+
   static final _id_new$ = _class.constructorId(
     r'(JILio/flutter/plugins/cronet_http/StreamingUploadDataProvider$Listener;)V',
   );
@@ -247,6 +350,30 @@ extension type StreamingUploadDataProvider._(jni$_.JObject _$this)
       i,
       _$listener.pointer,
     ).object<StreamingUploadDataProvider>();
+  }
+
+  static final _id_openCount = _class.staticMethodId(r'openCount', r'()I');
+
+  static final _openCount =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallStaticIntMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `static public final int openCount()`
+  static core$_.int openCount() {
+    final _$$classRef = _class.reference;
+    return _openCount(_$$classRef.pointer, _id_openCount.pointer).integer;
   }
 }
 
@@ -442,6 +569,33 @@ extension StreamingUploadDataProvider$$Methods on StreamingUploadDataProvider {
       _id_rewind.pointer,
       _$uploadDataSink.pointer,
     ).check();
+  }
+
+  static final _id_cancel = StreamingUploadDataProvider._class.instanceMethodId(
+    r'cancel',
+    r'()V',
+  );
+
+  static final _cancel =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun cancel(): kotlin.Unit`
+  void cancel() {
+    final _$$selfRef = reference;
+    _cancel(_$$selfRef.nonNullPointer, _id_cancel.pointer).check();
   }
 
   static final _id_close = StreamingUploadDataProvider._class.instanceMethodId(
@@ -9339,6 +9493,31 @@ final class $UploadDataSink$Type$ extends jni$_.JType<UploadDataSink> {
   @jni$_.internal
   @core$_.override
   String get className => r'org/chromium/net/UploadDataSink';
+}
+
+/// from: `kotlin.jvm.internal.DefaultConstructorMarker`
+///
+/// WARNING: DefaultConstructorMarker is a stub. To generate bindings for this class, include
+/// kotlin.jvm.internal.DefaultConstructorMarker in your config's classes list.
+///
+extension type DefaultConstructorMarker._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<DefaultConstructorMarker> type =
+      $DefaultConstructorMarker$Type$();
+}
+
+final class $DefaultConstructorMarker$Type$
+    extends jni$_.JType<DefaultConstructorMarker> {
+  @jni$_.internal
+  const $DefaultConstructorMarker$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lkotlin/jvm/internal/DefaultConstructorMarker;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className => r'kotlin/jvm/internal/DefaultConstructorMarker';
 }
 
 /// from: `java.lang.StackTraceElement`

@@ -24,6 +24,7 @@ import org.chromium.net.UploadDataProvider
 import org.chromium.net.UploadDataSink
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicInteger
 
 @Keep
 class StreamingUploadDataProvider(
@@ -38,13 +39,27 @@ class StreamingUploadDataProvider(
         fun onSpaceAvailable()
     }
 
+    companion object {
+        private val open = AtomicInteger()
+
+        /** Providers not yet closed by Cronet (for tests: leaks show here). */
+        @JvmStatic
+        fun openCount(): Int = open.get()
+    }
+
+    init {
+        open.incrementAndGet()
+    }
+
     private val lock = Any()
     private val chunks = ArrayDeque<ByteArray>()
     private var offset = 0 // Bytes of chunks.first() already sent.
     private var queued = 0L
+    private var written = 0L // Bytes accepted by write(), in total.
     private var finished = false
     private var error: String? = null
     private var closed = false
+    private var closedByCronet = false
     private var waitingForSpace = false
     private var parkedSink: UploadDataSink? = null
     private var parkedBuffer: ByteBuffer? = null
@@ -56,23 +71,39 @@ class StreamingUploadDataProvider(
      * writing until [Listener.onSpaceAvailable].
      */
     fun write(bytes: ByteArray): Boolean {
-        val sink: UploadDataSink
-        val finalChunk: Boolean
+        var parked: UploadDataSink? = null
+        var finalChunk = false
+        var overflow: String? = null
         val more: Boolean
         synchronized(lock) {
             if (closed || finished || error != null) return false
             if (bytes.isEmpty()) return queued < capacity
-            chunks.addLast(bytes)
-            queued += bytes.size
-            val parked = parkedSink
-            finalChunk = if (parked != null) fill(parkedBuffer!!) else false
+            if (length >= 0 && written + bytes.size > length) {
+                // Cronet would stop at `length` and send a truncated body.
+                overflow = "The request body is longer than its declared length of $length bytes."
+                error = overflow
+                chunks.clear()
+                queued = 0
+                more = false
+            } else {
+                written += bytes.size
+                chunks.addLast(bytes)
+                queued += bytes.size
+                if (parkedSink != null) finalChunk = fill(parkedBuffer!!)
+                more = queued < capacity
+                if (!more) waitingForSpace = true
+            }
+            parked = parkedSink
             parkedSink = null
             parkedBuffer = null
-            more = queued < capacity
-            if (!more) waitingForSpace = true
-            sink = parked ?: return more
         }
-        sink.onReadSucceeded(finalChunk)
+        val sink = parked ?: return more
+        val message = overflow
+        if (message != null) {
+            sink.onReadError(IOException(message))
+        } else {
+            sink.onReadSucceeded(finalChunk)
+        }
         return more
     }
 
@@ -145,8 +176,28 @@ class StreamingUploadDataProvider(
         )
     }
 
+    /**
+     * The request ended (cancelled, failed or answered early): drop the body
+     * and answer a parked read, which Cronet waits for before it can close.
+     */
+    fun cancel() {
+        val sink: UploadDataSink
+        synchronized(lock) {
+            if (closed) return
+            closed = true
+            chunks.clear()
+            queued = 0
+            sink = parkedSink ?: return
+            parkedSink = null
+            parkedBuffer = null
+        }
+        sink.onReadError(IOException("The request ended before its body was sent."))
+    }
+
     override fun close() {
         synchronized(lock) {
+            if (!closedByCronet) open.decrementAndGet()
+            closedByCronet = true
             closed = true
             chunks.clear()
             queued = 0
