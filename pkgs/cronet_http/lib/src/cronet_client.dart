@@ -493,12 +493,17 @@ class CronetEngine {
 final class _ActiveUrlRequest {
   jb.UrlRequest? _request;
 
+  /// The request body being streamed to Cronet, if any. Stopped when the
+  /// request ends, however it ends.
+  _StreamingUpload? upload;
+
   void attach(jb.UrlRequest request) {
     assert(_request == null);
     _request = request;
   }
 
   void release() {
+    upload?.stop();
     final request = _request;
     if (request == null) return;
     _request = null;
@@ -506,6 +511,7 @@ final class _ActiveUrlRequest {
   }
 
   void cancelAndRelease() {
+    upload?.stop();
     final request = _request;
     if (request == null) return;
     _request = null;
@@ -750,7 +756,9 @@ jb.UrlRequestCallbackProxy$UrlRequestCallbackInterface _urlRequestCallbacks(
           activeRequest.release();
           if (responseStreamCancelled) return;
           responseStreamCancelled = true;
-          final error = _convertCronetException(cronetException, request.url);
+          final error =
+              activeRequest.upload?.bodyError(request.url) ??
+              _convertCronetException(cronetException, request.url);
 
           if (responseStream == null) {
             responseCompleter.completeError(error);
@@ -909,9 +917,29 @@ class CronetClient extends BaseClient {
     Completer<CronetStreamedResponse> responseCompleter,
     HttpClientRequestProfile? profile,
   ) async {
-    final stream = request.finalize();
-    final body = await stream.toBytes();
+    // The body is sent as it is produced (see `_StreamingUpload`). Only its
+    // first chunk is read before the request starts, to tell an empty body
+    // (no upload data) from a non-empty one.
+    final upload = _StreamingUpload(request.finalize(), profile);
+    if (request case Abortable(:final abortTrigger?)) {
+      unawaited(abortTrigger.whenComplete(upload.stop));
+    }
+    final List<int>? first;
+    try {
+      first = await upload.firstChunk();
+    } catch (e) {
+      upload.stop();
+      final error = ClientException('Request body failed: $e', request.url);
+      unawaited(profile?.requestData.closeWithError(error.toString()));
+      throw error;
+    }
+    if (upload.isStopped) {
+      final error = RequestAbortedException(request.url);
+      unawaited(profile?.requestData.closeWithError(error.toString()));
+      throw error;
+    }
     if (_isClosed) {
+      upload.stop();
       final error = ClientException(
         'HTTP request failed. Client is already closed.',
         request.url,
@@ -920,6 +948,7 @@ class CronetClient extends BaseClient {
       throw error;
     }
     if (engine._isClosed) {
+      upload.stop();
       final error = ClientException(
         'HTTP request failed. CronetEngine is already closed.',
         request.url,
@@ -927,7 +956,6 @@ class CronetClient extends BaseClient {
       unawaited(profile?.requestData.closeWithError(error.toString()));
       throw error;
     }
-    profile?.requestData.bodySink.add(body);
 
     final activeRequest = _ActiveUrlRequest();
     final cronetRequest = using((arena) {
@@ -950,7 +978,7 @@ class CronetClient extends BaseClient {
       builder.setHttpMethod(jMethod)?.release();
 
       var headers = request.headers;
-      if (body.isNotEmpty &&
+      if (first != null &&
           !headers.keys.any((h) => h.toLowerCase() == 'content-type')) {
         // Cronet requires that requests containing upload data set a
         // 'Content-Type' header.
@@ -965,45 +993,154 @@ class CronetClient extends BaseClient {
             ?.release(),
       );
 
-      if (body.isNotEmpty) {
-        final JByteBuffer data;
-        try {
-          data = body.toJByteBuffer()..releasedBy(arena);
-        } on JThrowable catch (e) {
-          // There are no unit tests for this code. You can verify this behavior
-          // manually by incrementally increasing the amount of body data in
-          // `CronetClient.post` until you get this exception.
-          if (e.message.contains('java.lang.OutOfMemoryError:')) {
-            final message = e.message;
-            e.release();
-            throw ClientException(
-              'Not enough memory for request body: $message',
-              request.url,
-            );
-          }
-          rethrow;
-        }
-
-        final uploadDataProvider = jb.UploadDataProviders.create$2(data)!
-          ..releasedBy(arena);
+      if (first != null) {
         builder
-            .setUploadDataProvider(uploadDataProvider, _executor as jb.Executor)
+            .setUploadDataProvider(
+              upload.createProvider(request.contentLength ?? -1, arena),
+              _executor as jb.Executor,
+            )
             ?.release();
       }
 
       return builder.build()!;
     });
 
-    activeRequest.attach(cronetRequest);
+    activeRequest
+      ..attach(cronetRequest)
+      ..upload = upload;
     try {
       cronetRequest.start();
     } catch (_) {
       activeRequest.release();
       rethrow;
     }
+    if (first != null) unawaited(upload.send(first));
     if (request case Abortable(:final abortTrigger?)) {
       unawaited(abortTrigger.whenComplete(activeRequest.cancelAndRelease));
     }
+  }
+}
+
+/// Feeds a request body to Cronet as it is produced, through a
+/// `StreamingUploadDataProvider`, so a body of any size is sent without being
+/// collected into memory first.
+///
+/// The body is pulled one chunk at a time ([StreamIterator] keeps its
+/// subscription paused in between), written in slices of at most [_slice]
+/// bytes, and pulling stops while Cronet has [_capacity] bytes queued. So the
+/// producer runs at most 1 MiB ahead of the network.
+final class _StreamingUpload {
+  static const _slice = 64 * 1024;
+  static const _capacity = 1024 * 1024 - _slice;
+
+  _StreamingUpload(Stream<List<int>> body, this._profile)
+    : _body = StreamIterator(body);
+
+  final StreamIterator<List<int>> _body;
+  final HttpClientRequestProfile? _profile;
+  jb.StreamingUploadDataProvider? _provider;
+  Completer<void>? _space;
+  Object? _error;
+  var _stopped = false;
+
+  bool get isStopped => _stopped;
+
+  /// The first non-empty chunk of the body, or `null` if the body is empty
+  /// (or the upload was stopped while waiting for it).
+  Future<List<int>?> firstChunk() async {
+    while (await _body.moveNext()) {
+      if (_stopped) return null;
+      if (_body.current.isNotEmpty) return _body.current;
+    }
+    return null;
+  }
+
+  /// The provider to hand to Cronet. [length] is the body length in bytes,
+  /// or -1 to send the body chunked.
+  jb.StreamingUploadDataProvider createProvider(int length, Arena arena) {
+    final implementer = JImplementer()..releasedBy(arena);
+    jb.StreamingUploadDataProvider$Listener.implementIn(
+      implementer,
+      jb.$StreamingUploadDataProvider$Listener(
+        onSpaceAvailable$async: true,
+        onSpaceAvailable: () {
+          final space = _space;
+          _space = null;
+          space?.complete();
+        },
+      ),
+    );
+    final listener =
+        implementer.implement<jb.StreamingUploadDataProvider$Listener>()
+          ..releasedBy(arena);
+    return _provider = jb.StreamingUploadDataProvider(
+      length,
+      _capacity,
+      listener,
+    );
+  }
+
+  /// Sends [first] and the rest of the body, then marks it complete. A body
+  /// that fails fails the request with its error (see [bodyError]).
+  Future<void> send(List<int> first) async {
+    try {
+      var chunk = first;
+      while (true) {
+        if (!await _write(chunk)) return;
+        if (!await _body.moveNext() || _stopped) break;
+        chunk = _body.current;
+      }
+      if (!_stopped) _provider!.finish();
+    } catch (e) {
+      if (_stopped) return;
+      _error = e;
+      final message = 'Request body failed: $e'.toJString();
+      _provider!.fail(message);
+      message.release();
+    }
+  }
+
+  Future<bool> _write(List<int> chunk) async {
+    final profile = _profile;
+    if (profile != null && profile.requestData.endTime == null) {
+      profile.requestData.bodySink.add(chunk);
+    }
+    for (var start = 0; start < chunk.length; start += _slice) {
+      if (_stopped) return false;
+      final length = (chunk.length - start < _slice)
+          ? chunk.length - start
+          : _slice;
+      final bytes = JByteArray(length)..setRange(0, length, chunk, start);
+      final more = _provider!.write(bytes);
+      bytes.release();
+      if (!more) {
+        // Cronet's next read that frees space completes this. `stop` does
+        // too, when the request ends first.
+        final space = _space = Completer<void>();
+        await space.future;
+      }
+    }
+    return !_stopped;
+  }
+
+  /// The error to report when the request failed because its body did.
+  ClientException? bodyError(Uri url) {
+    final error = _error;
+    return error == null
+        ? null
+        : ClientException('Request body failed: $error', url);
+  }
+
+  /// Stops pulling the body and releases the provider. Idempotent.
+  void stop() {
+    if (_stopped) return;
+    _stopped = true;
+    unawaited(_body.cancel());
+    final space = _space;
+    _space = null;
+    space?.complete();
+    _provider?.release();
+    _provider = null;
   }
 }
 

@@ -38,11 +38,460 @@ import 'package:jni/jni.dart' as jni$_;
 
 const _$jniVersionCheck = jni$_.JniVersionCheck(1, 2);
 
+/// from: `io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Listener`
+extension type StreamingUploadDataProvider$Listener._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static final _class = jni$_.JClass.forName(
+    r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider$Listener',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<StreamingUploadDataProvider$Listener> type =
+      $StreamingUploadDataProvider$Listener$Type$();
+
+  /// Maps a specific port to the implemented interface.
+  static final core$_.Map<core$_.int, $StreamingUploadDataProvider$Listener>
+  _$impls = {};
+  static jni$_.JObjectPtr _$invoke(
+    core$_.int port,
+    jni$_.JObjectPtr descriptor,
+    jni$_.JObjectPtr args,
+  ) {
+    return _$invokeMethod(
+      port,
+      jni$_.MethodInvocation.fromAddresses(0, descriptor.address, args.address),
+    );
+  }
+
+  static final jni$_.Pointer<
+    jni$_.NativeFunction<
+      jni$_.JObjectPtr Function(jni$_.Int64, jni$_.JObjectPtr, jni$_.JObjectPtr)
+    >
+  >
+  _$invokePointer = jni$_.Pointer.fromFunction(_$invoke);
+
+  static jni$_.Pointer<jni$_.Void> _$invokeMethod(
+    core$_.int $p,
+    jni$_.MethodInvocation $i,
+  ) {
+    try {
+      final $d = $i.methodDescriptor.toDartString(releaseOriginal: true);
+      final $a = $i.args;
+      if ($d == r'onSpaceAvailable()V') {
+        _$impls[$p]!.onSpaceAvailable();
+        return jni$_.nullptr;
+      }
+    } catch (e) {
+      return jni$_.ProtectedJniExtensions.newDartException(e);
+    }
+    return jni$_.nullptr;
+  }
+
+  static void implementIn(
+    jni$_.JImplementer implementer,
+    $StreamingUploadDataProvider$Listener $impl,
+  ) {
+    late final jni$_.RawReceivePort $p;
+    $p = jni$_.RawReceivePort(($m) {
+      if ($m == null) {
+        _$impls.remove($p.sendPort.nativePort);
+        $p.close();
+        return;
+      }
+      final $i = jni$_.MethodInvocation.fromMessage($m);
+      final $r = _$invokeMethod($p.sendPort.nativePort, $i);
+      $i.args?.release();
+      jni$_.ProtectedJniExtensions.returnResult($i.result, $r);
+    });
+    implementer.add(
+      r'io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Listener',
+      $p,
+      _$invokePointer,
+      [if ($impl.onSpaceAvailable$async) r'onSpaceAvailable()V'],
+    );
+    final $a = $p.sendPort.nativePort;
+    _$impls[$a] = $impl;
+  }
+
+  factory StreamingUploadDataProvider$Listener.implement(
+    $StreamingUploadDataProvider$Listener $impl,
+  ) {
+    final $i = jni$_.JImplementer();
+    implementIn($i, $impl);
+    return $i.implement<StreamingUploadDataProvider$Listener>();
+  }
+}
+
+extension StreamingUploadDataProvider$Listener$$Methods
+    on StreamingUploadDataProvider$Listener {
+  static final _id_onSpaceAvailable = StreamingUploadDataProvider$Listener
+      ._class
+      .instanceMethodId(r'onSpaceAvailable', r'()V');
+
+  static final _onSpaceAvailable =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun onSpaceAvailable(): kotlin.Unit`
+  void onSpaceAvailable() {
+    final _$$selfRef = reference;
+    _onSpaceAvailable(
+      _$$selfRef.nonNullPointer,
+      _id_onSpaceAvailable.pointer,
+    ).check();
+  }
+}
+
+abstract base mixin class $StreamingUploadDataProvider$Listener {
+  factory $StreamingUploadDataProvider$Listener({
+    required void Function() onSpaceAvailable,
+    core$_.bool onSpaceAvailable$async,
+  }) = _$StreamingUploadDataProvider$Listener;
+
+  void onSpaceAvailable();
+  core$_.bool get onSpaceAvailable$async => false;
+}
+
+final class _$StreamingUploadDataProvider$Listener
+    with $StreamingUploadDataProvider$Listener {
+  _$StreamingUploadDataProvider$Listener({
+    required void Function() onSpaceAvailable,
+    this.onSpaceAvailable$async = false,
+  }) : _onSpaceAvailable = onSpaceAvailable;
+
+  final void Function() _onSpaceAvailable;
+  final core$_.bool onSpaceAvailable$async;
+
+  void onSpaceAvailable() {
+    return _onSpaceAvailable();
+  }
+}
+
+final class $StreamingUploadDataProvider$Listener$Type$
+    extends jni$_.JType<StreamingUploadDataProvider$Listener> {
+  @jni$_.internal
+  const $StreamingUploadDataProvider$Listener$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/flutter/plugins/cronet_http/StreamingUploadDataProvider$Listener;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className =>
+      r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider$Listener';
+}
+
+/// from: `io.flutter.plugins.cronet_http.StreamingUploadDataProvider`
+extension type StreamingUploadDataProvider._(jni$_.JObject _$this)
+    implements UploadDataProvider {
+  static final _class = jni$_.JClass.forName(
+    r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider',
+  );
+
+  /// The type which includes information such as the signature of this class.
+  static const jni$_.JType<StreamingUploadDataProvider> type =
+      $StreamingUploadDataProvider$Type$();
+  static final _id_new$ = _class.constructorId(
+    r'(JILio/flutter/plugins/cronet_http/StreamingUploadDataProvider$Listener;)V',
+  );
+
+  static final _new$ =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Int64, jni$_.Int32, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_NewObject')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              core$_.int,
+              core$_.int,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public void <init>(long j, int i, io.flutter.plugins.cronet_http.StreamingUploadDataProvider$Listener listener)`
+  /// The returned object must be released after use, by calling the [release] method.
+  factory StreamingUploadDataProvider(
+    core$_.int j,
+    core$_.int i,
+    StreamingUploadDataProvider$Listener listener,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$listener = listener.reference;
+    return _new$(
+      _$$classRef.pointer,
+      _id_new$.pointer,
+      j,
+      i,
+      _$listener.pointer,
+    ).object<StreamingUploadDataProvider>();
+  }
+}
+
+extension StreamingUploadDataProvider$$Methods on StreamingUploadDataProvider {
+  static final _id_get$length = StreamingUploadDataProvider._class
+      .instanceMethodId(r'getLength', r'()J');
+
+  static final _get$length =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallLongMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun getLength(): kotlin.Long`
+  core$_.int get length {
+    final _$$selfRef = reference;
+    return _get$length(_$$selfRef.nonNullPointer, _id_get$length.pointer).long;
+  }
+
+  static final _id_write = StreamingUploadDataProvider._class.instanceMethodId(
+    r'write',
+    r'([B)Z',
+  );
+
+  static final _write =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun write(bytes: kotlin.ByteArray): kotlin.Boolean`
+  core$_.bool write(jni$_.JByteArray bs) {
+    final _$$selfRef = reference;
+    final _$bs = bs.reference;
+    return _write(
+      _$$selfRef.nonNullPointer,
+      _id_write.pointer,
+      _$bs.pointer,
+    ).boolean;
+  }
+
+  static final _id_finish = StreamingUploadDataProvider._class.instanceMethodId(
+    r'finish',
+    r'()V',
+  );
+
+  static final _finish =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun finish(): kotlin.Unit`
+  void finish() {
+    final _$$selfRef = reference;
+    _finish(_$$selfRef.nonNullPointer, _id_finish.pointer).check();
+  }
+
+  static final _id_fail = StreamingUploadDataProvider._class.instanceMethodId(
+    r'fail',
+    r'(Ljava/lang/String;)V',
+  );
+
+  static final _fail =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun fail(message: kotlin.String): kotlin.Unit`
+  void fail(jni$_.JString string) {
+    final _$$selfRef = reference;
+    final _$string = string.reference;
+    _fail(
+      _$$selfRef.nonNullPointer,
+      _id_fail.pointer,
+      _$string.pointer,
+    ).check();
+  }
+
+  static final _id_read = StreamingUploadDataProvider._class.instanceMethodId(
+    r'read',
+    r'(Lorg/chromium/net/UploadDataSink;Ljava/nio/ByteBuffer;)V',
+  );
+
+  static final _read =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<
+                  (jni$_.Pointer<jni$_.Void>, jni$_.Pointer<jni$_.Void>)
+                >,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun read(uploadDataSink: org.chromium.net.UploadDataSink, byteBuffer: java.nio.ByteBuffer): kotlin.Unit`
+  void read(UploadDataSink uploadDataSink, jni$_.JByteBuffer byteBuffer) {
+    final _$$selfRef = reference;
+    final _$uploadDataSink = uploadDataSink.reference;
+    final _$byteBuffer = byteBuffer.reference;
+    _read(
+      _$$selfRef.nonNullPointer,
+      _id_read.pointer,
+      _$uploadDataSink.pointer,
+      _$byteBuffer.pointer,
+    ).check();
+  }
+
+  static final _id_rewind = StreamingUploadDataProvider._class.instanceMethodId(
+    r'rewind',
+    r'(Lorg/chromium/net/UploadDataSink;)V',
+  );
+
+  static final _rewind =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `public fun rewind(uploadDataSink: org.chromium.net.UploadDataSink): kotlin.Unit`
+  void rewind(UploadDataSink uploadDataSink) {
+    final _$$selfRef = reference;
+    final _$uploadDataSink = uploadDataSink.reference;
+    _rewind(
+      _$$selfRef.nonNullPointer,
+      _id_rewind.pointer,
+      _$uploadDataSink.pointer,
+    ).check();
+  }
+
+  static final _id_close = StreamingUploadDataProvider._class.instanceMethodId(
+    r'close',
+    r'()V',
+  );
+
+  static final _close =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JThrowablePtr Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+              )
+            >
+          >('globalEnv_CallVoidMethod')
+          .asFunction<
+            jni$_.JThrowablePtr Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+            )
+          >();
+
+  /// from: `public fun close(): kotlin.Unit`
+  void close() {
+    final _$$selfRef = reference;
+    _close(_$$selfRef.nonNullPointer, _id_close.pointer).check();
+  }
+}
+
+final class $StreamingUploadDataProvider$Type$
+    extends jni$_.JType<StreamingUploadDataProvider> {
+  @jni$_.internal
+  const $StreamingUploadDataProvider$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature =>
+      r'Lio/flutter/plugins/cronet_http/StreamingUploadDataProvider;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className =>
+      r'io/flutter/plugins/cronet_http/StreamingUploadDataProvider';
+}
+
 /// from: `io.flutter.plugins.cronet_http.UrlRequestCallbackProxy$UrlRequestCallbackInterface`
 extension type UrlRequestCallbackProxy$UrlRequestCallbackInterface._(
   jni$_.JObject _$this
-)
-    implements jni$_.JObject {
+) implements jni$_.JObject {
   static final _class = jni$_.JClass.forName(
     r'io/flutter/plugins/cronet_http/UrlRequestCallbackProxy$UrlRequestCallbackInterface',
   );
@@ -8846,6 +9295,52 @@ final class $UrlResponseInfo$Type$ extends jni$_.JType<UrlResponseInfo> {
   String get className => r'org/chromium/net/UrlResponseInfo';
 }
 
+/// from: `org.chromium.net.UploadDataProvider`
+///
+/// WARNING: UploadDataProvider is a stub. To generate bindings for this class, include
+/// org.chromium.net.UploadDataProvider in your config's classes list.
+///
+extension type UploadDataProvider._(jni$_.JObject _$this)
+    implements jni$_.JObject {
+  static const jni$_.JType<UploadDataProvider> type =
+      $UploadDataProvider$Type$();
+}
+
+final class $UploadDataProvider$Type$ extends jni$_.JType<UploadDataProvider> {
+  @jni$_.internal
+  const $UploadDataProvider$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lorg/chromium/net/UploadDataProvider;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className => r'org/chromium/net/UploadDataProvider';
+}
+
+/// from: `org.chromium.net.UploadDataSink`
+///
+/// WARNING: UploadDataSink is a stub. To generate bindings for this class, include
+/// org.chromium.net.UploadDataSink in your config's classes list.
+///
+extension type UploadDataSink._(jni$_.JObject _$this) implements jni$_.JObject {
+  static const jni$_.JType<UploadDataSink> type = $UploadDataSink$Type$();
+}
+
+final class $UploadDataSink$Type$ extends jni$_.JType<UploadDataSink> {
+  @jni$_.internal
+  const $UploadDataSink$Type$();
+
+  @jni$_.internal
+  @core$_.override
+  String get signature => r'Lorg/chromium/net/UploadDataSink;';
+
+  @jni$_.internal
+  @core$_.override
+  String get className => r'org/chromium/net/UploadDataSink';
+}
+
 /// from: `java.lang.StackTraceElement`
 ///
 /// WARNING: StackTraceElement is a stub. To generate bindings for this class, include
@@ -9613,30 +10108,6 @@ final class $Annotation$Type$ extends jni$_.JType<Annotation> {
   @jni$_.internal
   @core$_.override
   String get className => r'java/lang/annotation/Annotation';
-}
-
-/// from: `org.chromium.net.UploadDataProvider`
-///
-/// WARNING: UploadDataProvider is a stub. To generate bindings for this class, include
-/// org.chromium.net.UploadDataProvider in your config's classes list.
-///
-extension type UploadDataProvider._(jni$_.JObject _$this)
-    implements jni$_.JObject {
-  static const jni$_.JType<UploadDataProvider> type =
-      $UploadDataProvider$Type$();
-}
-
-final class $UploadDataProvider$Type$ extends jni$_.JType<UploadDataProvider> {
-  @jni$_.internal
-  const $UploadDataProvider$Type$();
-
-  @jni$_.internal
-  @core$_.override
-  String get signature => r'Lorg/chromium/net/UploadDataProvider;';
-
-  @jni$_.internal
-  @core$_.override
-  String get className => r'org/chromium/net/UploadDataProvider';
 }
 
 /// from: `java.io.File`

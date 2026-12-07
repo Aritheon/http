@@ -1,3 +1,11 @@
+## 1.11.0-wip
+
+* Stream request bodies instead of collecting them into one byte array before
+  sending. A body is sent as it is produced, with at most 1 MiB queued for
+  Cronet, so uploads of any size no longer exhaust memory. A body of unknown
+  length is sent chunked. A streamed body cannot be rewound, so a redirect or
+  retry that would resend it fails with a `ClientException`.
+
 ## 1.10.2
 
 * Migrate to Built-in Kotlin to support AGP 9.

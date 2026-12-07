@@ -11,6 +11,7 @@ void main(List<String> args) async {
   final generator = JniGenerator(
     input: Input(
       classes: [
+        'io.flutter.plugins.cronet_http.StreamingUploadDataProvider',
         'io.flutter.plugins.cronet_http.UrlRequestCallbackProxy',
         'java.io.IOException',
         'java.lang.Exception',
